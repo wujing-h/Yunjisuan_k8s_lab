@@ -11,7 +11,7 @@ import math
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 from uuid import uuid4
@@ -59,7 +59,7 @@ def main():
         def worker():
             while not stop.is_set() and time.perf_counter() < deadline:
                 begin = time.perf_counter()
-                row = {"started_at": datetime.now(UTC).isoformat(), "elapsed_s": round(begin - started, 3),
+                row = {"started_at": datetime.now(timezone.utc).isoformat(), "elapsed_s": round(begin - started, 3),
                        "http_status": 0, "success": False, "error": ""}
                 try:
                     # 新 Session / 新连接：不让连接复用掩盖 Service 分流。

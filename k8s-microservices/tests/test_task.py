@@ -3,6 +3,25 @@ import requests
 from services.task_service.app import create_app
 
 
+def test_local_entry_uses_loopback_while_cluster_factory_uses_dns(monkeypatch):
+    monkeypatch.delenv("COMPUTE_SERVICE_URL", raising=False)
+    monkeypatch.delenv("RESULT_SERVICE_URL", raising=False)
+    local = create_app(local=True)
+    assert local.config["COMPUTE_SERVICE_URL"] == "http://127.0.0.1:8002"
+    assert local.config["RESULT_SERVICE_URL"] == "http://127.0.0.1:8003"
+    cluster = create_app()
+    assert cluster.config["COMPUTE_SERVICE_URL"] == "http://compute-service:8000"
+    assert cluster.config["RESULT_SERVICE_URL"] == "http://result-service:8000"
+
+
+def test_local_entry_still_respects_explicit_addresses(monkeypatch):
+    monkeypatch.setenv("COMPUTE_SERVICE_URL", "http://127.0.0.1:9002")
+    monkeypatch.setenv("RESULT_SERVICE_URL", "http://127.0.0.1:9003")
+    app = create_app(local=True)
+    assert app.config["COMPUTE_SERVICE_URL"] == "http://127.0.0.1:9002"
+    assert app.config["RESULT_SERVICE_URL"] == "http://127.0.0.1:9003"
+
+
 def test_complete_call_and_result_lookup(task_client, result_client):
     response = task_client.post("/tasks", json={
         "task_type": "prime_count", "parameters": {"n": 100}, "experiment_id": "smoke",

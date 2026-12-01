@@ -12,11 +12,14 @@ from common.web import (
 )
 
 
-def create_app(config=None):
+def create_app(config=None, *, local=False):
     app = base_app("task-service")
+    # python -m 启动时使用本机地址；Gunicorn/K8s 仍默认使用 Service 名称。
+    compute_default = "http://127.0.0.1:8002" if local else "http://compute-service:8000"
+    result_default = "http://127.0.0.1:8003" if local else "http://result-service:8000"
     app.config.update(
-        COMPUTE_SERVICE_URL=os.getenv("COMPUTE_SERVICE_URL", "http://compute-service:8000"),
-        RESULT_SERVICE_URL=os.getenv("RESULT_SERVICE_URL", "http://result-service:8000"),
+        COMPUTE_SERVICE_URL=os.getenv("COMPUTE_SERVICE_URL", compute_default),
+        RESULT_SERVICE_URL=os.getenv("RESULT_SERVICE_URL", result_default),
         COMPUTE_TIMEOUT=float(os.getenv("COMPUTE_TIMEOUT", "30")),
         RESULT_TIMEOUT=float(os.getenv("RESULT_TIMEOUT", "10")),
         HTTP_REQUEST=http_request,
@@ -99,4 +102,4 @@ def create_app(config=None):
 
 
 if __name__ == "__main__":
-    create_app().run(host="127.0.0.1", port=int(os.getenv("PORT", "8001")), threaded=True)
+    create_app(local=True).run(host="127.0.0.1", port=int(os.getenv("PORT", "8001")), threaded=True)

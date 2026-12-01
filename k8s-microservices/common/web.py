@@ -6,7 +6,7 @@ import math
 import os
 import re
 import socket
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from uuid import uuid4
 
 import requests
@@ -24,7 +24,7 @@ class ApiError(Exception):
 
 
 def utc_now():
-    return datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
 def identifier(value, name):
@@ -80,7 +80,7 @@ def timestamp(value):
         parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
         if parsed.tzinfo is None:
             raise ValueError("timezone required")
-        return parsed.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        return parsed.astimezone(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
     except (AttributeError, TypeError, ValueError):
         raise ApiError("INVALID_INPUT", "Timestamp must be ISO 8601 with a timezone") from None
 
