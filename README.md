@@ -4,11 +4,12 @@
 
 文档入口：
 
-- [任务与进度](doc/任务与进度.md)：已完成内容、剩余任务和验收标准。
-- [微服务需求说明](doc/微服务需求说明.md)：三个服务的职责与范围。
-- [服务运行说明](k8s-microservices/README.md)：本地验证和 minikube 部署。
-- [实验与接口说明](k8s-microservices/docs/实验与接口说明.md)：实验步骤和现有接口说明。
 - [Kubernetes 配置与启动](doc/Kubernetes配置与启动.md)、[常用命令速查](doc/Kubernetes常用命令速查.md)：基础学习参考。
+- [任务与进度](doc/任务与进度.md)：已完成内容、剩余任务。
+- [微服务需求说明](doc/微服务需求说明.md)：三个服务的职责与范围。
+- [服务运行说明](k8s-microservices/README.md)：微服务本地验证和 minikube 部署。
+- [实验与接口说明](k8s-microservices/docs/实验与接口说明.md)：现有接口说明与后续实验步骤。
+
 
 ## 1. 总体目标
 

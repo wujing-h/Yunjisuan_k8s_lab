@@ -1,17 +1,16 @@
 # 微服务运行与部署
 
-所有命令从 `k8s-microservices` 目录执行。两种方式任选一种。
 
-## 1. 本地 Python
+## 1. 本地 Python 简单验证
 
-Python 3.10+，WSL 中首次安装：
+创建虚拟环境，安装依赖
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
 ```
 
-打开三个终端，各执行一条：
+打开三个终端，启动三个服务：
 
 ```bash
 .venv/bin/python -m services.result_service.app
@@ -56,4 +55,3 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8001/tasks -ContentType 'ap
 
 修改代码后，本地重启对应服务；集群需构建新标签镜像、修改对应 YAML 的 image，再部署。
 
-测试：`.venv/bin/python -m pytest -q`（Windows 替换解释器）。后续见[实验与接口](docs/实验与接口说明.md)和[任务与进度](../doc/任务与进度.md)。
