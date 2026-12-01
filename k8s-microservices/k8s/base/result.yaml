@@ -1,0 +1,105 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: result-data
+  namespace: cloud-lab
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: result-service
+  namespace: cloud-lab
+spec:
+  replicas: 1
+  # SQLite 基础版保持单副本；更新时先结束旧实例，避免同时写一个数据库。
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: result-service
+  template:
+    metadata:
+      labels:
+        app: result-service
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        fsGroup: 10001
+      initContainers:
+        # minikube 的 host-path 卷不一定自动应用 fsGroup，初始化卷目录所有权。
+        - name: prepare-data
+          image: cloud-lab/result-service:0.1.0
+          imagePullPolicy: Never
+          command: ["sh", "-c", "chown 10001:10001 /data"]
+          securityContext:
+            runAsUser: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      containers:
+        - name: result
+          image: cloud-lab/result-service:0.1.0
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: DATABASE_PATH
+              value: /data/results.sqlite3
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: result-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: result-service
+  namespace: cloud-lab
+spec:
+  selector:
+    app: result-service
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
